@@ -86,3 +86,19 @@ Outcome
 
 Successfully learned data visualisation techniques for exploratory data analysis before machine learning.
 
+How to Run
+
+
+
+1\. Activate the Python virtual environment.
+
+2\. Install the required libraries:
+
+&#x20;  pip install -r requirements.txt
+
+3\. Open the Jupyter Notebook.
+
+4\. Run all cells.
+
+5\. Check the generated graphs in the outputs folder.
+
