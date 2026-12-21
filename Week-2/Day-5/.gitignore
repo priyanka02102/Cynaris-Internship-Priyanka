@@ -1,0 +1,11 @@
+# MLflow generated files
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
