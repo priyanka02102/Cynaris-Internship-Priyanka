@@ -1,0 +1,13 @@
+Feature_Name
+numerical__Age
+numerical__Fare
+numerical__FamilySize
+categorical__Pclass_1
+categorical__Pclass_2
+categorical__Pclass_3
+categorical__Sex_female
+categorical__Sex_male
+categorical__Embarked_C
+categorical__Embarked_Q
+categorical__Embarked_S
+binary__IsAlone
