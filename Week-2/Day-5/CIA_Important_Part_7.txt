@@ -1,0 +1,118 @@
+# Cell 118
+# Compare complete pipeline with previous results
+
+assert raw_train_processed.shape == X_train_processed.shape
+
+assert raw_test_processed.shape == X_test_processed.shape
+
+assert np.allclose(
+    raw_train_processed,
+    X_train_processed
+)
+
+assert np.allclose(
+    raw_test_processed,
+    X_test_processed
+)
+
+assert np.isfinite(raw_train_processed).all()
+
+assert np.isfinite(raw_test_processed).all()
+
+print("Training transformation verified!")
+
+print("Testing transformation verified!")
+
+print("Both preprocessing approaches produce identical results!")
+
+print("Complete pipeline validation passed!")
+
+# Cell 119
+# Save reusable preprocessing pipeline
+
+joblib.dump(
+    complete_preprocessing_pipeline,
+    "models/titanic_preprocessing_pipeline.joblib"
+)
+
+print("Preprocessing pipeline saved successfully!")
+
+# Cell 120
+# Combine raw feature engineering,
+# preprocessing and selected model
+
+complete_model_pipeline = Pipeline([
+
+    (
+        'feature_engineering',
+        FunctionTransformer(
+            create_features,
+            validate=False
+        )
+    ),
+
+    (
+        'preprocessor',
+        clone(preprocessor)
+    ),
+
+    (
+        'model',
+        clone(final_model.named_steps['model'])
+    )
+
+])
+
+# Train using raw training data
+
+complete_model_pipeline.fit(
+    X_train_raw,
+    y_train
+)
+
+print("Complete prediction pipeline trained!")
+
+# FILE: titanic_features.py
+
+# Titanic feature engineering function
+
+def create_features(data):
+
+    data = data.copy()
+
+    # Validate family counts
+
+    if data[['SibSp', 'Parch']].isnull().any().any():
+
+        raise ValueError("Family counts cannot be missing")
+
+    # Create FamilySize
+
+    data['FamilySize'] = (
+        data['SibSp'] + data['Parch'] + 1
+    )
+
+    # Create IsAlone
+
+    data['IsAlone'] = 0
+
+    data.loc[
+        data['FamilySize'] == 1,
+        'IsAlone'
+    ] = 1
+
+    # Select required features
+
+    selected_columns = [
+        'Age',
+        'Fare',
+        'FamilySize',
+        'Pclass',
+        'Sex',
+        'Embarked',
+        'IsAlone'
+    ]
+
+    return data[selected_columns]
+
+

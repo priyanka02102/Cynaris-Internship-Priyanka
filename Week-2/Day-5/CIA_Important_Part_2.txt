@@ -1,0 +1,155 @@
+# Cell 43
+# Create categorical preprocessing pipeline
+
+categorical_pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='most_frequent')),
+    ('encoder', OneHotEncoder(
+        handle_unknown='ignore',
+        sparse_output=False
+    ))
+])
+
+print("Categorical preprocessing pipeline created!")
+
+categorical_pipeline
+
+# Cell 44
+# Combine all preprocessing operations
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        (
+            'numerical',
+            numerical_pipeline,
+            numerical_features
+        ),
+        (
+            'categorical',
+            categorical_pipeline,
+            categorical_features
+        ),
+        (
+            'binary',
+            'passthrough',
+            binary_features
+        )
+    ],
+    remainder='drop'
+)
+
+print("ColumnTransformer created successfully!")
+
+preprocessor
+
+# Cell 51
+# Verify StandardScaler output
+
+scaled_columns = ['numerical__Age',
+    'numerical__Fare','numerical__FamilySize']
+print("Mean after scaling:")
+print(X_train_processed_df[scaled_columns].mean().round(4))
+print("\nStandard deviation after scaling:")
+print(X_train_processed_df[scaled_columns].std(ddof=0).round(4))
+
+# Cell 53
+# Validate preprocessing results
+
+assert len(X_train_processed_df) == len(X_train)
+assert len(X_test_processed_df) == len(X_test)
+assert X_train_processed_df.isnull().sum().sum() == 0
+assert X_test_processed_df.isnull().sum().sum() == 0
+assert X_train_processed_df.columns.equals(
+    X_test_processed_df.columns
+)
+assert X_train_processed_df.index.equals(y_train.index)
+assert X_test_processed_df.index.equals(y_test.index)
+assert np.isfinite(X_train_processed).all()
+assert np.isfinite(X_test_processed).all()
+assert np.allclose(
+    X_train_processed_df[scaled_columns].mean(),
+    0
+)
+assert np.allclose(
+    X_train_processed_df[scaled_columns].std(ddof=0),
+    1
+)
+print("Sample count validation passed!")
+print("Missing value validation passed!")
+print("Feature consistency validation passed!")
+print("Feature and target alignment verified!")
+print("Numerical scaling validation passed!")
+print("\nAll preprocessing validation tests passed!")
+
+# Cell 55
+# Validate the number of processed features
+
+expected_features = len(feature_names)
+
+assert X_train_processed_df.shape[1] == expected_features
+
+assert X_test_processed_df.shape[1] == expected_features
+
+assert X_train_processed_df.columns.is_unique
+
+print("Expected feature count:", expected_features)
+
+print("Training feature count:",
+      X_train_processed_df.shape[1])
+
+print("Testing feature count:",
+      X_test_processed_df.shape[1])
+
+print("Feature count validation passed!")
+
+# Cell 56
+# Identify one-hot encoded columns
+
+encoded_columns = []
+
+for column in X_train_processed_df.columns:
+
+    if column.startswith('categorical__'):
+
+        encoded_columns.append(column)
+
+print("Encoded columns:", encoded_columns)
+
+# Check encoded values
+
+assert X_train_processed_df[encoded_columns].isin(
+    [0, 1]
+).all().all()
+
+assert X_test_processed_df[encoded_columns].isin(
+    [0, 1]
+).all().all()
+
+print("\nAll categorical encoded values are 0 or 1!")
+
+print("Categorical encoding validation passed!")
+
+# Cell 57
+# Validate IsAlone feature
+
+assert X_train_processed_df['binary__IsAlone'].isin(
+    [0, 1]
+).all()
+
+assert X_test_processed_df['binary__IsAlone'].isin(
+    [0, 1]
+).all()
+
+assert np.array_equal(
+    X_train_processed_df['binary__IsAlone'],
+    X_train['IsAlone']
+)
+
+assert np.array_equal(
+    X_test_processed_df['binary__IsAlone'],
+    X_test['IsAlone']
+)
+
+print("Binary feature values verified!")
+
+print("IsAlone passthrough validation passed!")
+

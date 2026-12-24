@@ -1,0 +1,173 @@
+# Cell 78
+# Train the selected model on complete training data
+
+final_model = clone(best_pipeline)
+
+final_model.fit(X_train, y_train)
+
+print("Selected Model:", best_model_name)
+
+print("Final model training completed!")
+
+# Cell 87
+# Validate final model results
+
+assert len(y_pred) == len(y_test)
+
+assert len(y_probability) == len(y_test)
+
+assert np.isin(y_pred, [0, 1]).all()
+
+assert np.isfinite(y_probability).all()
+
+assert (
+    (y_probability >= 0) &
+    (y_probability <= 1)
+).all()
+
+assert cm.sum() == len(y_test)
+
+assert cm.shape == (2, 2)
+
+assert np.isclose(
+    final_accuracy,
+    (tn + tp) / len(y_test)
+)
+
+assert final_results['Score'].between(0, 1).all()
+
+# Validate model input feature count
+
+trained_model = final_model.named_steps['model']
+
+assert trained_model.n_features_in_ == len(feature_names)
+
+print("Prediction count validation passed!")
+
+print("Prediction class validation passed!")
+
+print("Probability validation passed!")
+
+print("Confusion matrix validation passed!")
+
+print("Evaluation metric validation passed!")
+
+print("Model feature count validation passed!")
+
+print("\nAll final model validation tests passed!")
+
+# Cell 89
+# Import MLflow libraries
+
+import mlflow
+import mlflow.sklearn
+
+from pathlib import Path
+
+print("MLflow version:", mlflow.__version__)
+
+print("MLflow imported successfully!")
+
+# Cell 90
+# Create MLflow tracking folder
+
+tracking_folder = Path.home() / "Cynaris_Day5_MLflow"
+
+tracking_folder.mkdir(exist_ok=True)
+
+# Create SQLite database path
+
+db_path = tracking_folder / "mlflow.db"
+
+# Configure MLflow tracking
+
+mlflow.set_tracking_uri(
+    "sqlite:///" + db_path.as_posix()
+)
+
+mlflow.set_experiment(
+    "W2D5_Titanic_Preprocessing_Pipeline"
+)
+
+print("Tracking URI:", mlflow.get_tracking_uri())
+
+print("MLflow experiment created!")
+
+# Cell 91
+# Track baseline model results
+
+with mlflow.start_run(
+    run_name="Baseline_Logistic_Regression"
+):
+
+    # Log parameters
+
+    mlflow.log_param("model", "Logistic Regression")
+
+    mlflow.log_param("class_weight", "None")
+
+    mlflow.log_param("cv_folds", 5)
+
+    mlflow.log_param("random_state", 42)
+
+    mlflow.log_param("max_iter", 1000)
+
+    mlflow.log_param("training_samples", len(X_train))
+
+    # Log cross-validation metrics
+
+    for metric in scoring_metrics:
+
+        scores = baseline_cv['test_' + metric]
+
+        mlflow.log_metric(
+            "cv_mean_" + metric,
+            scores.mean()
+        )
+
+        mlflow.log_metric(
+            "cv_std_" + metric,
+            scores.std()
+        )
+
+print("Baseline model results logged successfully!")
+
+# Cell 92
+# Track balanced model results
+
+with mlflow.start_run(
+    run_name="Balanced_Logistic_Regression"
+):
+
+    # Log parameters
+
+    mlflow.log_param("model", "Logistic Regression")
+
+    mlflow.log_param("class_weight", "balanced")
+
+    mlflow.log_param("cv_folds", 5)
+
+    mlflow.log_param("random_state", 42)
+
+    mlflow.log_param("max_iter", 1000)
+
+    mlflow.log_param("training_samples", len(X_train))
+
+    # Log cross-validation metrics
+
+    for metric in scoring_metrics:
+
+        scores = balanced_cv['test_' + metric]
+
+        mlflow.log_metric(
+            "cv_mean_" + metric,
+            scores.mean()
+        )
+
+        mlflow.log_metric(
+            "cv_std_" + metric,
+            scores.std()
+        )
+
+print("Balanced model results logged successfully!")
+

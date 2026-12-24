@@ -1,0 +1,156 @@
+# Cell 12
+# Basic dataset validation
+
+assert len(df) > 0
+assert 'Survived' in df.columns
+assert df['Survived'].isnull().sum() == 0 
+assert df['Survived'].nunique() == 2
+assert df['PassengerId'].is_unique
+print("Dataset validation passed successfully!")
+
+# Cell 26
+# Create FamilySize feature
+
+df_features['FamilySize'] = (
+    df_features['SibSp'] + df_features['Parch'] + 1)
+df_features[['SibSp', 'Parch', 'FamilySize']].head(10)
+
+# Cell 27
+# Create IsAlone feature
+
+df_features['IsAlone'] = 0
+df_features.loc[
+    df_features['FamilySize'] == 1, 'IsAlone'] = 1
+df_features[['FamilySize', 'IsAlone']].head(10)
+
+# Cell 28
+# Check new features
+
+print("Family Size Distribution:")
+print(df_features['FamilySize'].value_counts().sort_index())
+print("\nIsAlone Distribution:")
+print(df_features['IsAlone'].value_counts())
+print("\nUpdated dataset shape:", df_features.shape)
+
+# Cell 29
+# Analyze survival based on family size
+
+plt.figure(figsize=(10, 5))
+sns.countplot(data=df_features,x='FamilySize',hue='Survived')
+plt.title("Survival Based on Family Size")
+plt.xlabel("Family Size")
+plt.ylabel("Passenger Count")
+plt.show()
+
+# Cell 30
+# Analyze survival based on travelling alone
+
+plt.figure(figsize=(7, 5))
+sns.countplot(data=df_features,x='IsAlone',hue='Survived')
+plt.title("Survival Based on Travelling Alone")
+plt.xlabel("IsAlone (0 = No, 1 = Yes)")
+plt.ylabel("Passenger Count")
+plt.show()
+
+# Cell 34
+# Identify feature groups
+
+numerical_features = [
+    'Age',
+    'Fare',
+    'FamilySize'
+]
+
+categorical_features = [
+    'Pclass',
+    'Sex',
+    'Embarked'
+]
+
+binary_features = [
+    'IsAlone'
+]
+
+print("Numerical Features:", numerical_features)
+
+print("Categorical Features:", categorical_features)
+
+print("Binary Features:", binary_features)
+
+# Cell 35
+# Validate feature engineering
+
+assert len(df_features) == len(df)
+assert len(df_selected) == len(df)
+assert (df_features['FamilySize'] >= 1).all()
+assert df_features['IsAlone'].isin([0, 1]).all()
+assert (df_features['IsAlone'] ==
+    (df_features['FamilySize'] == 1).astype(int)).all()
+assert 'Survived' not in X.columns
+assert X.index.equals(y.index)
+all_features = (numerical_features +categorical_features +binary_features)
+assert len(all_features) == len(X.columns)
+assert set(all_features) == set(X.columns)
+print("Feature engineering validation passed!")
+print("Feature selection validation passed!")
+print("All feature groups verified successfully!")
+
+# Cell 37
+# Import preprocessing libraries
+
+from sklearn.model_selection import train_test_split
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+
+print("Preprocessing libraries imported successfully!")
+
+# Cell 38
+# Split data into training and testing sets
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+print("Training features:", X_train.shape)
+print("Testing features:", X_test.shape)
+
+print("Training target:", y_train.shape)
+print("Testing target:", y_test.shape)
+
+# Cell 40
+# Validate train/test split
+
+import math
+expected_test = math.ceil(len(X) * 0.2)
+expected_train = len(X) - expected_test
+assert len(X_train) == expected_train
+assert len(X_test) == expected_test
+assert len(X_train) + len(X_test) == len(X)
+assert X_train.index.equals(y_train.index)
+assert X_test.index.equals(y_test.index)
+assert len(set(X_train.index) & set(X_test.index)) == 0
+print("Training sample count verified!")
+print("Testing sample count verified!")
+print("Feature and target alignment verified!")
+print("No overlapping records found!")
+print("Train/test split validation passed!")
+
+# Cell 42
+# Create numerical preprocessing pipeline
+
+numerical_pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='median')),
+    ('scaler', StandardScaler())
+])
+
+print("Numerical preprocessing pipeline created!")
+
+numerical_pipeline
+
